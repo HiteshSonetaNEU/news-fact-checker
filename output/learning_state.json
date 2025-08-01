@@ -1,0 +1,25 @@
+{
+  "strategy_weights": {
+    "parallel_search": 0.25,
+    "sequential_verification": 0.25,
+    "bias_first_approach": 0.15,
+    "source_diversity_weight": 0.35
+  },
+  "performance_history": [
+    {
+      "timestamp": "2025-08-01T12:47:21.081077",
+      "success_score": 0.4999966832002004,
+      "processing_time": 0.001990079879760742,
+      "strategy_used": "unknown",
+      "user_satisfaction": 0.5
+    },
+    {
+      "timestamp": "2025-08-01T13:01:54.450072",
+      "success_score": 0.49999752521514895,
+      "processing_time": 0.0014848709106445312,
+      "strategy_used": "unknown",
+      "user_satisfaction": 0.5
+    }
+  ],
+  "last_updated": "2025-08-01T13:01:54.450072"
+}
