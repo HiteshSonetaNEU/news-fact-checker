@@ -1,0 +1,73 @@
+{
+  "sequential": {
+    "claim": "Electric vehicle adoption increased significantly in 2024",
+    "execution_mode": "sequential",
+    "strategy": "quick_verification",
+    "execution_time": 7.504284620285034,
+    "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: SEQUENTIAL",
+    "performance_insights": {
+      "avg_success_rate": 0.9090909090909091,
+      "best_strategy": "parallel_search",
+      "improvement_trend": "improving",
+      "total_sessions": 22
+    },
+    "timestamp": "2025-08-02T17:25:42.852839"
+  },
+  "parallel": {
+    "claim": "Electric vehicle adoption increased significantly in 2024",
+    "execution_mode": "parallel",
+    "strategy": "quick_verification",
+    "execution_time": 7.510649919509888,
+    "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: PARALLEL",
+    "performance_insights": {
+      "avg_success_rate": 0.9130434782608695,
+      "best_strategy": "parallel_search",
+      "improvement_trend": "improving",
+      "total_sessions": 23
+    },
+    "timestamp": "2025-08-02T17:25:50.367501"
+  },
+  "hierarchical": {
+    "claim": "Electric vehicle adoption increased significantly in 2024",
+    "execution_mode": "hierarchical",
+    "strategy": "quick_verification",
+    "execution_time": 13.203130006790161,
+    "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: HIERARCHICAL",
+    "performance_insights": {
+      "avg_success_rate": 0.9166666666666666,
+      "best_strategy": "parallel_search",
+      "improvement_trend": "improving",
+      "total_sessions": 24
+    },
+    "timestamp": "2025-08-02T17:26:03.572644"
+  },
+  "adaptive": {
+    "claim": "Electric vehicle adoption increased significantly in 2024",
+    "execution_mode": "sequential",
+    "strategy": "quick_verification",
+    "execution_time": 7.50201940536499,
+    "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: SEQUENTIAL",
+    "performance_insights": {
+      "avg_success_rate": 0.92,
+      "best_strategy": "parallel_search",
+      "improvement_trend": "improving",
+      "total_sessions": 25
+    },
+    "timestamp": "2025-08-02T17:26:11.079182"
+  },
+  "performance_report": {
+    "system_metrics": {
+      "total_claims_processed": 26,
+      "average_success_rate": 0.9230769230769231,
+      "improvement_trend": "improving",
+      "best_strategy": "parallel_search"
+    },
+    "current_strategy_weights": {
+      "parallel_search": 0.8499999999999999,
+      "sequential_verification": 0.25,
+      "bias_first_approach": 0.15,
+      "source_diversity_weight": 0.35
+    },
+    "last_updated": "2025-08-02T17:26:14.683759"
+  }
+}

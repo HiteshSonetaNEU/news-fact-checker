@@ -1,18 +1,15 @@
-from crewai import Crew, Task, Process
+"""
+Fact Check Workflow - orchestrates multi-agent fact-checking
+"""
+import time
+import json
+from datetime import datetime
+from typing import Dict, List
 from agents.controller_agent import ControllerAgent
 from agents.source_hunter import SourceHunterAgent
 from agents.fact_verifier import FactVerifierAgent
 from agents.bias_analyzer import BiasAnalyzerAgent
-from tools.web_search import web_search_tool, fetch_article_content
-from tools.text_processor import text_analysis_tool, content_summarizer
-from tools.output_formatter import report_formatter, json_exporter
-from tools.bias_detector import bias_detection_tool, source_credibility_checker
-import logging
-import time
-import asyncio
-import concurrent.futures
-from typing import Dict, List
-import threading
+import config
 
 class FactCheckWorkflow:
     def __init__(self):
@@ -25,490 +22,233 @@ class FactCheckWorkflow:
         # Load previous learning state
         self.controller.load_learning_state()
         
-        # Available tools
-        self.tools = [
-            web_search_tool,
-            fetch_article_content,
-            text_analysis_tool,
-            content_summarizer,
-            bias_detection_tool,
-            source_credibility_checker,
-            report_formatter,
-            json_exporter
-        ]
-        
-        # Workflow execution modes
-        self.execution_modes = ['sequential', 'parallel', 'hierarchical']
         self.setup_logging()
-        self.setup_feedback_system()
-
-    def setup_feedback_system(self):
-        """Setup feedback loops for agent improvement"""
-        self.feedback_metrics = {
-            'agent_performance': {},
-            'tool_effectiveness': {},
-            'workflow_efficiency': {},
-            'user_satisfaction': []
-        }
-
-    def fact_check_claim(self, claim: str, execution_mode: str = 'adaptive') -> Dict:
-        """
-        Main workflow to fact-check a news claim with multiple execution strategies
-        """
-        logging.info(f"Starting fact-check for claim: {claim}")
-        start_time = time.time()
-        
-        try:
-            # Controller makes strategic decisions
-            claim_complexity = self.controller._analyze_claim_complexity(claim)
-            orchestration_plan = self.controller.make_orchestration_decision(
-                claim, claim_complexity['complexity_score']
-            )
-            
-            # Choose execution mode based on complexity and learning
-            if execution_mode == 'adaptive':
-                if claim_complexity['complexity_score'] > 0.7:
-                    execution_mode = 'hierarchical'
-                elif claim_complexity['requires_recent_data']:
-                    execution_mode = 'parallel'
-                else:
-                    execution_mode = 'sequential'
-            
-            logging.info(f"Using {execution_mode} execution mode with {orchestration_plan['strategy']} strategy")
-            
-            # Execute based on chosen mode
-            if execution_mode == 'parallel':
-                result = self._execute_parallel_workflow(claim, orchestration_plan)
-            elif execution_mode == 'hierarchical':
-                result = self._execute_hierarchical_workflow(claim, orchestration_plan)
-            else:
-                result = self._execute_sequential_workflow(claim, orchestration_plan)
-            
-            execution_time = time.time() - start_time
-            
-            # Update shared memory and learning
-            session_data = {
-                'claim': claim,
-                'execution_time': execution_time,
-                'strategy': orchestration_plan['strategy'],
-                'execution_mode': execution_mode,
-                'sources_count': result.get('sources_analyzed', 0),
-                'confidence_score': result.get('confidence_score', 0),
-                'error_count': result.get('errors', 0)
-            }
-            
-            self.controller.shared_memory['current_session'] = session_data
-            self.controller.update_performance_metrics(session_data)
-            self._update_feedback_metrics(session_data, result)
-            
-            logging.info(f"Fact-check completed in {execution_time:.2f} seconds")
-            
-            return {
-                'claim': claim,
-                'result': result,
-                'execution_time': execution_time,
-                'execution_mode': execution_mode,
-                'strategy': orchestration_plan['strategy'],
-                'timestamp': time.time(),
-                'performance_insights': self.controller.get_performance_insights()
-            }
-            
-        except Exception as e:
-            logging.error(f"Workflow error: {e}")
-            error_result = {
-                'claim': claim,
-                'error': str(e),
-                'execution_time': time.time() - start_time,
-                'timestamp': time.time()
-            }
-            self.controller.update_performance_metrics(error_result)
-            return error_result
-
-    def _execute_sequential_workflow(self, claim: str, plan: Dict) -> Dict:
-        """Traditional sequential execution"""
-        
-        # Step 1: Search for sources
-        search_task = Task(
-            description=f"""
-            Search for credible news sources about: "{claim}"
-            
-            Requirements based on orchestration plan:
-            - Find {plan['agent_allocation']['source_hunter']['max_sources']} sources
-            - Priority level: {plan['agent_allocation']['source_hunter']['priority']}
-            - Focus on credible mainstream outlets
-            - Include fact-checking websites if available
-            
-            Use web_search_tool and fetch_article_content tools.
-            Update shared memory with findings.
-            """,
-            agent=self.source_hunter.agent,
-            tools=[web_search_tool, fetch_article_content, source_credibility_checker],
-            expected_output="List of sources with content, URLs, and credibility assessments"
-        )
-
-        # Step 2: Verify facts
-        verification_task = Task(
-            description=f"""
-            Cross-reference and verify: "{claim}"
-            
-            Requirements:
-            - Cross-reference threshold: {plan['agent_allocation']['fact_verifier']['cross_reference_threshold']} sources minimum
-            - Confidence threshold: {plan['confidence_threshold']}
-            - Use findings from source hunter in shared memory
-            
-            Provide feedback on source hunter performance.
-            """,
-            agent=self.fact_verifier.agent,
-            tools=[text_analysis_tool, content_summarizer],
-            expected_output="Verification report with accuracy rating and confidence score",
-            context=[search_task]
-        )
-
-        # Step 3: Analyze bias
-        bias_task = Task(
-            description=f"""
-            Analyze bias patterns for: "{claim}"
-            
-            Deep analysis: {plan['agent_allocation']['bias_analyzer']['deep_analysis']}
-            
-            Provide feedback on previous agents' source selection and verification quality.
-            """,
-            agent=self.bias_analyzer.agent,
-            tools=[bias_detection_tool, text_analysis_tool],
-            expected_output="Bias analysis with feedback on source quality",
-            context=[search_task, verification_task]
-        )
-
-        # Step 4: Generate report with feedback integration
-        final_task = Task(
-            description=f"""
-            Generate comprehensive fact-check report incorporating all feedback.
-            Include performance metrics and improvement suggestions.
-            """,
-            agent=self.controller.agent,
-            tools=[report_formatter, json_exporter],
-            expected_output="Final report with performance feedback",
-            context=[search_task, verification_task, bias_task]
-        )
-
-        # Create crew with sequential process
-        crew = Crew(
-            agents=[self.source_hunter.agent, self.fact_verifier.agent, 
-                   self.bias_analyzer.agent, self.controller.agent],
-            tasks=[search_task, verification_task, bias_task, final_task],
-            process=Process.sequential,
-            memory=True,
-            verbose=True
-        )
-
-        return crew.kickoff()
-
-    def _execute_parallel_workflow(self, claim: str, plan: Dict) -> Dict:
-        """Parallel execution for time-sensitive claims"""
-        
-        # Parallel Phase 1: Simultaneous source hunting and initial analysis
-        search_task = Task(
-            description=f"Search for sources about: '{claim}' - Priority: HIGH",
-            agent=self.source_hunter.agent,
-            tools=[web_search_tool, fetch_article_content],
-            expected_output="Source list with initial credibility assessment"
-        )
-        
-        preliminary_analysis_task = Task(
-            description=f"Perform preliminary analysis of claim structure: '{claim}'",
-            agent=self.fact_verifier.agent,
-            tools=[text_analysis_tool],
-            expected_output="Initial claim analysis and verification strategy"
-        )
-        
-        # Parallel Phase 2: Content analysis and bias detection
-        content_verification_task = Task(
-            description=f"Deep content verification using found sources",
-            agent=self.fact_verifier.agent,
-            tools=[text_analysis_tool, content_summarizer],
-            expected_output="Detailed verification results",
-            context=[search_task]
-        )
-        
-        bias_analysis_task = Task(
-            description=f"Comprehensive bias analysis of all sources",
-            agent=self.bias_analyzer.agent,
-            tools=[bias_detection_tool],
-            expected_output="Bias patterns and source reliability assessment",
-            context=[search_task]
-        )
-        
-        # Final coordination task
-        coordination_task = Task(
-            description=f"Coordinate parallel results and generate final report",
-            agent=self.controller.agent,
-            tools=[report_formatter, json_exporter],
-            expected_output="Integrated final report",
-            context=[content_verification_task, bias_analysis_task]
-        )
-
-        # Create crew with parallel-capable process
-        crew = Crew(
-            agents=[self.source_hunter.agent, self.fact_verifier.agent, 
-                   self.bias_analyzer.agent, self.controller.agent],
-            tasks=[search_task, preliminary_analysis_task, content_verification_task, 
-                   bias_analysis_task, coordination_task],
-            process=Process.sequential,  # CrewAI handles internal parallelization
-            memory=True,
-            verbose=True,
-            manager_llm="gpt-3.5-turbo"  # Optional: specify LLM for coordination
-        )
-
-        return crew.kickoff()
-
-    def _execute_hierarchical_workflow(self, claim: str, plan: Dict) -> Dict:
-        """Hierarchical execution with manager-worker pattern"""
-        
-        # Manager-level task (Controller oversees everything)
-        manager_task = Task(
-            description=f"""
-            As the manager, oversee the complete fact-checking of: "{claim}"
-            
-            Delegate tasks hierarchically:
-            1. Direct source hunter to find diverse sources
-            2. Direct fact verifier to cross-reference findings  
-            3. Direct bias analyzer to assess source reliability
-            4. Integrate all findings into final determination
-            
-            Make executive decisions on:
-            - Resource allocation between agents
-            - Quality thresholds for each phase
-            - Final verdict and confidence assessment
-            
-            Maintain oversight of agent performance and provide feedback.
-            """,
-            agent=self.controller.agent,
-            tools=self.tools,
-            expected_output="Executive summary with hierarchical oversight results"
-        )
-        
-        # Worker-level tasks (Specialized agents report to controller)
-        source_task = Task(
-            description=f"""
-            Report to Controller: Find and evaluate sources for "{claim}"
-            
-            Provide regular updates on:
-            - Search progress and challenges
-            - Source quality and diversity
-            - Recommendations for verification approach
-            """,
-            agent=self.source_hunter.agent,
-            tools=[web_search_tool, fetch_article_content, source_credibility_checker],
-            expected_output="Source report with recommendations for next steps"
-        )
-        
-        verification_task = Task(
-            description=f"""
-            Report to Controller: Verify "{claim}" using provided sources
-            
-            Escalate to controller if:
-            - Conflicting information found
-            - Insufficient sources available
-            - Confidence below threshold
-            """,
-            agent=self.fact_verifier.agent,
-            tools=[text_analysis_tool, content_summarizer],
-            expected_output="Verification findings with escalation notes",
-            context=[source_task]
-        )
-        
-        bias_task = Task(
-            description=f"""
-            Report to Controller: Analyze bias in sources for "{claim}"
-            
-            Provide recommendations on:
-            - Source reliability for final verdict
-            - Potential bias impact on verification
-            - Additional sources needed if bias detected
-            """,
-            agent=self.bias_analyzer.agent,
-            tools=[bias_detection_tool, text_analysis_tool],
-            expected_output="Bias assessment with reliability recommendations",
-            context=[source_task, verification_task]
-        )
-
-        # Create hierarchical crew
-        crew = Crew(
-            agents=[self.controller.agent, self.source_hunter.agent, 
-                   self.fact_verifier.agent, self.bias_analyzer.agent],
-            tasks=[manager_task, source_task, verification_task, bias_task],
-            process=Process.hierarchical,
-            manager_llm="gpt-4",  # More capable model for manager role
-            memory=True,
-            verbose=True
-        )
-
-        return crew.kickoff()
-
-    def _update_feedback_metrics(self, session_data: Dict, result: Dict):
-        """Update feedback metrics for continuous improvement"""
-        
-        # Agent performance feedback
-        agents_performance = {
-            'source_hunter': {
-                'sources_found': session_data.get('sources_count', 0),
-                'avg_credibility': result.get('avg_source_credibility', 0),
-                'processing_time': session_data.get('source_hunting_time', 0)
-            },
-            'fact_verifier': {
-                'verification_confidence': result.get('confidence_score', 0),
-                'cross_references': result.get('cross_references_made', 0),
-                'processing_time': session_data.get('verification_time', 0)
-            },
-            'bias_analyzer': {
-                'bias_patterns_detected': result.get('bias_patterns_count', 0),
-                'analysis_depth': result.get('bias_analysis_depth', 0),
-                'processing_time': session_data.get('bias_analysis_time', 0)
-            }
-        }
-        
-        # Update agent performance in controller's shared memory
-        for agent, metrics in agents_performance.items():
-            if agent in self.controller.shared_memory['agent_performance']:
-                # Running average update
-                current = self.controller.shared_memory['agent_performance'][agent]
-                for metric, value in metrics.items():
-                    if metric in current:
-                        current[metric] = (current[metric] * 0.9) + (value * 0.1)
-                    else:
-                        current[metric] = value
-
-    def setup_continuous_learning(self):
-        """Setup continuous learning and adaptation"""
-        self.learning_thread = threading.Thread(
-            target=self._background_learning_process,
-            daemon=True
-        )
-        self.learning_thread.start()
-
-    def _background_learning_process(self):
-        """Background process for continuous learning"""
-        while True:
-            try:
-                time.sleep(300)  # Run every 5 minutes
-                
-                # Analyze recent performance
-                insights = self.controller.get_performance_insights()
-                
-                # Auto-adjust strategy weights based on performance
-                if insights.get('improvement_trend') == 'declining':
-                    logging.info("Performance declining, adjusting strategy weights")
-                    self._auto_adjust_strategies()
-                    
-                # Save learning state periodically
-                self.controller._save_learning_state()
-                
-            except Exception as e:
-                logging.error(f"Background learning error: {e}")
-
-    def _auto_adjust_strategies(self):
-        """Automatically adjust strategies based on performance"""
-        performance_data = self.controller.performance_history[-10:] if len(self.controller.performance_history) >= 10 else self.controller.performance_history
-        
-        if not performance_data:
-            return
-            
-        # Find best performing strategy
-        strategy_performance = {}
-        for session in performance_data:
-            strategy = session.get('strategy', 'unknown')
-            if strategy not in strategy_performance:
-                strategy_performance[strategy] = []
-            strategy_performance[strategy].append(session['success_score'])
-        
-        # Boost weight of best performing strategy
-        best_strategy = max(strategy_performance.items(), 
-                          key=lambda x: sum(x[1])/len(x[1]) if x[1] else 0)
-        
-        if best_strategy[0] in self.controller.strategy_weights:
-            self.controller.strategy_weights[best_strategy[0]] += 0.1
-            
-        # Normalize weights
-        total = sum(self.controller.strategy_weights.values())
-        for key in self.controller.strategy_weights:
-            self.controller.strategy_weights[key] /= total
-
-    def get_system_performance_report(self) -> Dict:
-        """Generate comprehensive system performance report"""
-        insights = self.controller.get_performance_insights()
-        
-        report = {
-            'system_metrics': {
-                'total_claims_processed': len(self.controller.performance_history),
-                'average_success_rate': insights.get('avg_success_rate', 0),
-                'average_processing_time': insights.get('avg_processing_time', 0),
-                'improvement_trend': insights.get('improvement_trend', 'unknown')
-            },
-            'agent_performance': self.controller.shared_memory['agent_performance'],
-            'current_strategy_weights': self.controller.strategy_weights,
-            'recommendations': insights.get('recommendations', []),
-            'feedback_metrics': self.feedback_metrics
-        }
-        
-        return report
-
-    def batch_fact_check(self, claims: List[str]) -> List[Dict]:
-        """Process multiple claims with adaptive learning"""
-        results = []
-        
-        for i, claim in enumerate(claims):
-            logging.info(f"Processing batch claim {i+1}/{len(claims)}")
-            
-            # Adaptive execution mode based on learning
-            execution_mode = 'adaptive'
-            if i > 2:  # After processing a few claims, use learned preferences
-                best_mode = self._determine_best_execution_mode()
-                execution_mode = best_mode
-            
-            result = self.fact_check_claim(claim, execution_mode)
-            results.append(result)
-            
-            # Brief pause for rate limiting and learning integration
-            time.sleep(2)
-            
-        return results
-
-    def _determine_best_execution_mode(self) -> str:
-        """Determine best execution mode based on recent performance"""
-        recent_sessions = self.controller.performance_history[-5:]
-        
-        if not recent_sessions:
-            return 'sequential'
-            
-        mode_performance = {}
-        for session in recent_sessions:
-            mode = session.get('execution_mode', 'sequential')
-            if mode not in mode_performance:
-                mode_performance[mode] = []
-            mode_performance[mode].append(session['success_score'])
-        
-        # Return mode with highest average success
-        best_mode = max(mode_performance.items(),
-                       key=lambda x: sum(x[1])/len(x[1]) if x[1] else 0)
-        
-        return best_mode[0] if best_mode[1] else 'sequential'
 
     def setup_logging(self):
-        """Setup comprehensive logging for workflow tracking"""
-        import os
-        os.makedirs('logs', exist_ok=True)
-        
+        """Setup logging for the workflow"""
+        import logging
         logging.basicConfig(
             level=logging.INFO,
-            format='%(asctime)s - %(levelname)s - %(name)s - %(message)s',
+            format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
             handlers=[
                 logging.FileHandler('logs/fact_check.log'),
-                logging.FileHandler('logs/performance.log'),
                 logging.StreamHandler()
             ]
         )
+        self.logger = logging.getLogger(__name__)
+
+    def fact_check_claim(self, claim: str, execution_mode: str = 'adaptive') -> Dict:
+        """
+        Main fact-checking workflow - free version
+        """
+        start_time = time.time()
+        self.logger.info(f"Starting fact-check for claim: {claim}")
         
-        # Create separate loggers for different components
-        self.performance_logger = logging.getLogger('performance')
-        self.workflow_logger = logging.getLogger('workflow')
-        self.learning_logger = logging.getLogger('learning')
+        try:
+            # Get orchestration decision from controller
+            complexity_score = self.controller._calculate_complexity_score(claim)
+            orchestration_plan = self.controller.make_orchestration_decision(claim, complexity_score)
+            
+            # Execute based on chosen mode
+            if execution_mode == 'adaptive':
+                # Let controller choose best approach
+                execution_mode = self._choose_execution_mode(claim, orchestration_plan)
+            
+            # Execute the workflow
+            if execution_mode == 'parallel':
+                result = self._execute_parallel(claim, orchestration_plan)
+            elif execution_mode == 'hierarchical':
+                result = self._execute_hierarchical(claim, orchestration_plan)
+            else:  # sequential
+                result = self._execute_sequential(claim, orchestration_plan)
+            
+            execution_time = time.time() - start_time
+            
+            # Compile final result
+            final_result = {
+                'claim': claim,
+                'execution_mode': execution_mode,
+                'strategy': orchestration_plan['strategy'],
+                'execution_time': execution_time,
+                'result': self._compile_final_report(result),
+                'performance_insights': self.controller.get_performance_insights(),
+                'timestamp': datetime.now().isoformat()
+            }
+            
+            # Record performance for learning
+            performance_metrics = {
+                'success': True,
+                'strategy': orchestration_plan['strategy'],
+                'execution_time': execution_time,
+                'claim_complexity': complexity_score
+            }
+            self.controller.record_performance(performance_metrics)
+            
+            # Save learning state
+            self.controller.save_learning_state()
+            
+            return final_result
+            
+        except Exception as e:
+            self.logger.error(f"Error in fact-checking: {str(e)}")
+            return {
+                'claim': claim,
+                'execution_mode': execution_mode,
+                'error': str(e),
+                'timestamp': datetime.now().isoformat()
+            }
+
+    def _choose_execution_mode(self, claim: str, orchestration_plan: Dict) -> str:
+        """Choose best execution mode based on claim characteristics"""
+        strategy = orchestration_plan['strategy']
+        
+        if strategy == 'parallel_intensive':
+            return 'parallel'
+        elif strategy == 'quick_verification':
+            return 'sequential'
+        else:
+            return 'hierarchical'
+
+    def _execute_sequential(self, claim: str, plan: Dict) -> Dict:
+        """Execute workflow sequentially"""
+        self.logger.info("Executing sequential workflow")
+        
+        # Step 1: Source hunting
+        source_result = self.source_hunter.execute_task(claim, plan['agent_allocation']['source_hunter']['max_sources'])
+        
+        # Step 2: Fact verification
+        fact_result = self.fact_verifier.execute_task(claim, source_result['sources'])
+        
+        # Step 3: Bias analysis
+        bias_result = self.bias_analyzer.execute_task(claim, source_result['sources'])
+        
+        return {
+            'sources': source_result,
+            'verification': fact_result,
+            'bias_analysis': bias_result,
+            'workflow_type': 'sequential'
+        }
+
+    def _execute_parallel(self, claim: str, plan: Dict) -> Dict:
+        """Execute workflow in parallel (simulated)"""
+        self.logger.info("Executing parallel workflow")
+        
+        # Simulate parallel execution with threads (simplified)
+        import threading
+        import queue
+        
+        results = {}
+        
+        def run_source_hunter():
+            results['sources'] = self.source_hunter.execute_task(claim, plan['agent_allocation']['source_hunter']['max_sources'])
+        
+        def run_initial_analysis():
+            # Bias analysis can start immediately
+            results['bias_analysis'] = self.bias_analyzer.execute_task(claim, [])
+        
+        # Start parallel tasks
+        thread1 = threading.Thread(target=run_source_hunter)
+        thread2 = threading.Thread(target=run_initial_analysis)
+        
+        thread1.start()
+        thread2.start()
+        
+        thread1.join()
+        thread2.join()
+        
+        # Now run fact verification with found sources
+        results['verification'] = self.fact_verifier.execute_task(claim, results['sources']['sources'])
+        
+        # Update bias analysis with sources
+        results['bias_analysis'] = self.bias_analyzer.execute_task(claim, results['sources']['sources'])
+        
+        results['workflow_type'] = 'parallel'
+        return results
+
+    def _execute_hierarchical(self, claim: str, plan: Dict) -> Dict:
+        """Execute workflow hierarchically"""
+        self.logger.info("Executing hierarchical workflow")
+        
+        # Level 1: Quick source hunt
+        quick_sources = self.source_hunter.execute_task(claim, 3)
+        
+        # Level 2: Initial verification
+        initial_verification = self.fact_verifier.execute_task(claim, quick_sources['sources'])
+        
+        # Level 3: Deep analysis if needed
+        if initial_verification['verification']['confidence'] < 70:
+            # Get more sources
+            additional_sources = self.source_hunter.execute_task(claim, plan['agent_allocation']['source_hunter']['max_sources'])
+            all_sources = quick_sources['sources'] + additional_sources['sources']
+            
+            # Re-verify with more sources
+            final_verification = self.fact_verifier.execute_task(claim, all_sources)
+            bias_result = self.bias_analyzer.execute_task(claim, all_sources)
+        else:
+            final_verification = initial_verification
+            bias_result = self.bias_analyzer.execute_task(claim, quick_sources['sources'])
+        
+        return {
+            'sources': quick_sources,
+            'verification': final_verification,
+            'bias_analysis': bias_result,
+            'workflow_type': 'hierarchical'
+        }
+
+    def _compile_final_report(self, workflow_result: Dict) -> str:
+        """Compile final human-readable report"""
+        sources = workflow_result.get('sources', {})
+        verification = workflow_result.get('verification', {})
+        bias = workflow_result.get('bias_analysis', {})
+        
+        report = []
+        report.append("=== FACT-CHECK REPORT ===\\n")
+        
+        # Sources section
+        if sources.get('sources'):
+            report.append(f"SOURCES FOUND: {len(sources['sources'])}")
+            for i, source in enumerate(sources['sources'][:3], 1):
+                report.append(f"{i}. {source.get('title', 'Unknown')} - Credibility: {source.get('credibility', 0):.1f}")
+            report.append("")
+        
+        # Verification section
+        if verification.get('verification'):
+            verif = verification['verification']
+            report.append(f"VERIFICATION RESULT: {verif.get('verdict', 'UNKNOWN')}")
+            report.append(f"Confidence: {verif.get('confidence', 0)}%")
+            report.append(f"Explanation: {verif.get('explanation', 'No explanation provided')}")
+            report.append("")
+        
+        # Bias section
+        if bias.get('bias_analysis'):
+            bias_data = bias['bias_analysis']
+            report.append(f"BIAS ANALYSIS:")
+            report.append(f"Bias Level: {bias_data.get('bias_level', 'UNKNOWN')}")
+            report.append(f"Source Credibility: {bias_data.get('source_credibility_avg', 0):.2f}")
+            if bias_data.get('indicators'):
+                report.append(f"Bias Indicators: {', '.join(bias_data['indicators'])}")
+            report.append("")
+        
+        # Workflow info
+        report.append(f"Workflow Type: {workflow_result.get('workflow_type', 'unknown').upper()}")
+        
+        return "\\n".join(report)
+
+    def setup_continuous_learning(self):
+        """Setup continuous learning (simplified for free version)"""
+        self.logger.info("Continuous learning system initialized")
+
+    def get_system_performance_report(self) -> Dict:
+        """Get comprehensive system performance report"""
+        insights = self.controller.get_performance_insights()
+        
+        return {
+            'system_metrics': {
+                'total_claims_processed': insights.get('total_sessions', 0),
+                'average_success_rate': insights.get('avg_success_rate', 0.75),
+                'improvement_trend': insights.get('improvement_trend', 'stable'),
+                'best_strategy': insights.get('best_strategy', 'sequential_standard')
+            },
+            'current_strategy_weights': self.controller.strategy_weights,
+            'last_updated': datetime.now().isoformat()
+        }

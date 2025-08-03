@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-News Fact-Checker: CrewAI Implementation
+News Fact-Checker: Multi-Agent AI System
 Enhanced main application with reinforcement learning and multi-execution modes
 """
 
@@ -10,15 +10,11 @@ import argparse
 import json
 import time
 from datetime import datetime
-from dotenv import load_dotenv
 from workflows.fact_check_workflow import FactCheckWorkflow
-from agents.controller_agent import ControllerAgent
 import logging
 
 def setup_environment():
     """Setup environment and configuration"""
-    load_dotenv()
-    
     # Create all necessary directories
     directories = ['output', 'logs', 'cache', 'models']
     for directory in directories:
@@ -45,7 +41,6 @@ def run_performance_optimization():
     for config in optimization_configs:
         print(f"Testing config: {config}")
         
-        # Temporarily update workflow configuration
         start_time = time.time()
         result = workflow.fact_check_claim(test_claim)
         processing_time = time.time() - start_time
@@ -75,7 +70,7 @@ def demonstrate_learning_progression():
     print("🧠 Demonstrating Learning Progression...")
     
     workflow = FactCheckWorkflow()
-    workflow.setup_continuous_learning()  # Start background learning
+    workflow.setup_continuous_learning()
     
     # Test claims that will help demonstrate learning
     learning_test_claims = [
@@ -106,7 +101,7 @@ def demonstrate_learning_progression():
     
     # Get learning insights
     insights = workflow.controller.get_performance_insights()
-    print(f"\nLearning insights:")
+    print(f"\\nLearning insights:")
     print(f"  Average success rate: {insights.get('avg_success_rate', 0):.2f}")
     print(f"  Best strategy: {insights.get('best_strategy', 'unknown')}")
     print(f"  Improvement trend: {insights.get('improvement_trend', 'unknown')}")
@@ -152,20 +147,22 @@ def run_comprehensive_demo():
     print(f"   Time: {result_adaptive.get('execution_time', 0):.1f}s")
     
     # Demonstrate custom tool effectiveness
-    print("\n5. Custom Bias Detection Tool Demo:")
+    print("\\n5. Custom Bias Detection Tool Demo:")
     bias_test_texts = [
         "Officials announced new policies today.",
         "Politicians failed to address the devastating crisis that will destroy our economy!"
     ]
     
     for text in bias_test_texts:
-        from tools.bias_detector import bias_detection_tool
-        bias_result = bias_detection_tool(text)
+        from agents.bias_analyzer import BiasAnalyzerAgent
+        bias_analyzer = BiasAnalyzerAgent()
+        bias_result = bias_analyzer.execute_task(text, [])
+        bias_data = bias_result['bias_analysis']
         print(f"   Text: '{text[:50]}...'")
-        print(f"   Bias Level: {bias_result['bias_level']} (Score: {bias_result['bias_score']})")
+        print(f"   Bias Level: {bias_data['bias_level']} (Score: {bias_data['bias_score']})")
     
     # Show system learning
-    print("\n6. System Learning Demonstration:")
+    print("\\n6. System Learning Demonstration:")
     performance_report = workflow.get_system_performance_report()
     print(f"   Total claims processed: {performance_report['system_metrics']['total_claims_processed']}")
     print(f"   Current best strategy: {performance_report.get('current_strategy_weights', {})}")
@@ -182,7 +179,7 @@ def main():
     """Enhanced main application function"""
     setup_environment()
     
-    parser = argparse.ArgumentParser(description='News Fact-Checker with Advanced Features')
+    parser = argparse.ArgumentParser(description='News Fact-Checker - Multi-Agent AI System')
     parser.add_argument('--claim', type=str, help='Claim to fact-check')
     parser.add_argument('--batch', type=str, help='File with multiple claims (one per line)')
     parser.add_argument('--interactive', action='store_true', help='Interactive mode')
@@ -191,9 +188,14 @@ def main():
     parser.add_argument('--optimize', action='store_true', help='Run performance optimization')
     parser.add_argument('--demo', action='store_true', help='Run comprehensive demonstration')
     parser.add_argument('--learning', action='store_true', help='Demonstrate learning progression')
-    parser.add_argument('--evaluate', action='store_true', help='Run evaluation suite')
     
     args = parser.parse_args()
+    
+    # Print system notice
+    print("\\n" + "="*60)
+    print("🗞️  NEWS FACT-CHECKER")
+    print("Multi-agent AI system for comprehensive fact-checking")
+    print("="*60)
     
     # Initialize workflow
     workflow = FactCheckWorkflow()
@@ -215,31 +217,26 @@ def main():
         with open('output/demo_results.json', 'w') as f:
             json.dump(demo_results, f, indent=2, default=str)
         
-    elif args.evaluate:
-        # Evaluation suite mode
-        from tests.test_system import run_comprehensive_evaluation
-        evaluation_results = run_comprehensive_evaluation()
-        
     elif args.claim:
         # Single claim mode with specified execution mode
-        print(f"Fact-checking claim: {args.claim}")
-        print(f"Execution mode: {args.mode}")
+        print(f"\\n📰 Fact-checking claim: {args.claim}")
+        print(f"🔧 Execution mode: {args.mode}")
         
         result = workflow.fact_check_claim(args.claim, execution_mode=args.mode)
         
-        print("\n" + "="*80)
-        print("FACT-CHECK COMPLETE")
+        print("\\n" + "="*80)
+        print("✅ FACT-CHECK COMPLETE")
         print("="*80)
-        print(f"Execution Mode: {result.get('execution_mode', 'unknown')}")
-        print(f"Strategy Used: {result.get('strategy', 'unknown')}")
-        print(f"Processing Time: {result.get('execution_time', 0):.2f}s")
-        print("\nResult:")
+        print(f"📊 Execution Mode: {result.get('execution_mode', 'unknown')}")
+        print(f"🎯 Strategy Used: {result.get('strategy', 'unknown')}")
+        print(f"⏱️  Processing Time: {result.get('execution_time', 0):.2f}s")
+        print("\\n📋 Result:")
         print(result.get('result', result.get('error', 'Unknown error')))
         
         # Show performance insights if available
         if 'performance_insights' in result:
             insights = result['performance_insights']
-            print(f"\nPerformance Insights:")
+            print(f"\\n📈 Performance Insights:")
             print(f"  Success Rate: {insights.get('avg_success_rate', 0):.2f}")
             print(f"  Improvement Trend: {insights.get('improvement_trend', 'unknown')}")
         
@@ -249,14 +246,14 @@ def main():
             with open(args.batch, 'r') as f:
                 claims = [line.strip() for line in f if line.strip()]
             
-            print(f"Processing {len(claims)} claims in batch mode...")
-            print(f"Execution mode: {args.mode}")
+            print(f"\\n📚 Processing {len(claims)} claims in batch mode...")
+            print(f"🔧 Execution mode: {args.mode}")
             
             batch_start = time.time()
             results = []
             
             for i, claim in enumerate(claims):
-                print(f"\nProcessing claim {i+1}/{len(claims)}: {claim}")
+                print(f"\\n📰 Processing claim {i+1}/{len(claims)}: {claim}")
                 result = workflow.fact_check_claim(claim, execution_mode=args.mode)
                 results.append(result)
             
@@ -276,24 +273,24 @@ def main():
             with open('output/batch_results.json', 'w') as f:
                 json.dump(batch_results, f, indent=2, default=str)
             
-            print(f"\nBatch processing complete!")
-            print(f"Total time: {total_time:.1f}s")
-            print(f"Average per claim: {total_time/len(claims):.1f}s")
-            print(f"Results saved to output/batch_results.json")
+            print(f"\\n✅ Batch processing complete!")
+            print(f"⏱️  Total time: {total_time:.1f}s")
+            print(f"📊 Average per claim: {total_time/len(claims):.1f}s")
+            print(f"💾 Results saved to output/batch_results.json")
             
         except FileNotFoundError:
-            print(f"Error: File {args.batch} not found")
+            print(f"❌ Error: File {args.batch} not found")
             
     elif args.interactive:
         # Enhanced interactive mode
-        print("🗞️  News Fact-Checker Interactive Mode")
+        print("\\n🗞️  News Fact-Checker Interactive Mode")
         print("Enhanced with learning capabilities and multiple execution modes")
         print("Commands: 'quit' to exit, 'mode <mode>' to change execution mode, 'stats' for performance")
         
         current_mode = 'adaptive'
         
         while True:
-            user_input = input(f"\n[{current_mode}] Enter claim: ").strip()
+            user_input = input(f"\\n[{current_mode}] Enter claim: ").strip()
             
             if user_input.lower() in ['quit', 'exit', 'q']:
                 break
@@ -301,28 +298,28 @@ def main():
                 new_mode = user_input.split(' ', 1)[1]
                 if new_mode in ['sequential', 'parallel', 'hierarchical', 'adaptive']:
                     current_mode = new_mode
-                    print(f"Execution mode changed to: {current_mode}")
+                    print(f"🔧 Execution mode changed to: {current_mode}")
                 else:
-                    print("Invalid mode. Choose: sequential, parallel, hierarchical, adaptive")
+                    print("❌ Invalid mode. Choose: sequential, parallel, hierarchical, adaptive")
                 continue
             elif user_input.lower() == 'stats':
                 performance_report = workflow.get_system_performance_report()
-                print("\nPerformance Statistics:")
+                print("\\n📈 Performance Statistics:")
                 print(f"  Claims processed: {performance_report['system_metrics']['total_claims_processed']}")
                 print(f"  Average success rate: {performance_report['system_metrics']['average_success_rate']:.2f}")
                 print(f"  Current best strategy: {performance_report.get('current_strategy_weights', {})}")
                 continue
                 
             if user_input:
-                print(f"\nFact-checking: {user_input}")
-                print(f"Mode: {current_mode}")
+                print(f"\\n📰 Fact-checking: {user_input}")
+                print(f"🔧 Mode: {current_mode}")
                 
                 start_time = time.time()
                 result = workflow.fact_check_claim(user_input, execution_mode=current_mode)
                 processing_time = time.time() - start_time
                 
-                print(f"Processing time: {processing_time:.1f}s")
-                print("\nResult:")
+                print(f"⏱️  Processing time: {processing_time:.1f}s")
+                print("\\n📋 Result:")
                 print(result.get('result', result.get('error', 'Unknown error')))
     
     else:
@@ -335,29 +332,29 @@ def main():
             "A new study shows coffee prevents heart disease"
         ]
         
-        print("🗞️  News Fact-Checker Enhanced Demo")
+        print("\\n🗞️  News Fact-Checker Enhanced Demo")
         print("Demonstrating all features: multi-mode execution, learning, and bias detection")
         print("="*80)
         
         for i, claim in enumerate(demo_claims):
-            print(f"\nDemo {i+1}/{len(demo_claims)}: {claim}")
+            print(f"\\n📰 Demo {i+1}/{len(demo_claims)}: {claim}")
             
             # Use different execution modes for demo
             modes = ['sequential', 'parallel', 'hierarchical', 'adaptive']
             chosen_mode = modes[i % len(modes)]
             
-            print(f"Execution mode: {chosen_mode}")
+            print(f"🔧 Execution mode: {chosen_mode}")
             
             start_time = time.time()
             result = workflow.fact_check_claim(claim, execution_mode=chosen_mode)
             processing_time = time.time() - start_time
             
-            print(f"Time: {processing_time:.1f}s | Mode: {result.get('execution_mode', 'unknown')}")
-            print("Result preview:", str(result.get('result', 'Error'))[:100] + "...")
+            print(f"⏱️  Time: {processing_time:.1f}s | 📊 Mode: {result.get('execution_mode', 'unknown')}")
+            print("📋 Result preview:", str(result.get('result', 'Error'))[:100] + "...")
             print("-" * 60)
         
         # Show final learning state
-        print("\nSystem Learning Summary:")
+        print("\\n🧠 System Learning Summary:")
         performance_report = workflow.get_system_performance_report()
         print(f"  Total sessions: {performance_report['system_metrics']['total_claims_processed']}")
         print(f"  Performance trend: {performance_report['system_metrics']['improvement_trend']}")

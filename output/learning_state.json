@@ -1,6 +1,6 @@
 {
   "strategy_weights": {
-    "parallel_search": 0.25,
+    "parallel_search": 1.0,
     "sequential_verification": 0.25,
     "bias_first_approach": 0.15,
     "source_diversity_weight": 0.35
@@ -19,7 +19,331 @@
       "processing_time": 0.0014848709106445312,
       "strategy_used": "unknown",
       "user_satisfaction": 0.5
+    },
+    {
+      "timestamp": "2025-08-01T13:45:30.056099",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.508225202560425,
+        "claim_complexity": 0.6000000000000001
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:45:53.394228",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.504087686538696,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:46:00.904961",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.50918984413147,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:46:14.115506",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 13.203964710235596,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:46:21.620894",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502364635467529,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:46:40.699785",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.502721548080444,
+        "claim_complexity": 0.6000000000000001
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:47:25.544411",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.510400056838989,
+        "claim_complexity": 0.6000000000000001
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:50:01.852105",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.509809255599976,
+        "claim_complexity": 0.1
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:50:09.357087",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502970218658447,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:50:16.862034",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.503427505493164,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:50:24.370151",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.503939628601074,
+        "claim_complexity": 0.2
+      }
+    },
+    {
+      "timestamp": "2025-08-01T13:50:31.875919",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.503758668899536,
+        "claim_complexity": 0.4
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:11:21.406189",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.503770351409912,
+        "claim_complexity": 0.1
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:11:28.911536",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502048492431641,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:11:36.416687",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.503141164779663,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:11:43.921730",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.50303316116333,
+        "claim_complexity": 0.2
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:11:51.434554",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.510306358337402,
+        "claim_complexity": 0.4
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:12:28.618837",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.503539323806763,
+        "claim_complexity": 0.1
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:13:00.708407",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 13.204668760299683,
+        "claim_complexity": 0.2
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:25:24.502329",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.507782220840454,
+        "claim_complexity": 0.6000000000000001
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:25:42.852839",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.504284620285034,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:25:50.367501",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.510649919509888,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:26:03.572644",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 13.203130006790161,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:26:11.079182",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.50201940536499,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:26:34.079053",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.503568649291992,
+        "claim_complexity": 0.1
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:26:41.584152",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502064943313599,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:26:49.093456",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.5042500495910645,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:26:56.599647",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502981901168823,
+        "claim_complexity": 0.2
+      }
+    },
+    {
+      "timestamp": "2025-08-02T17:27:04.106054",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.502843856811523,
+        "claim_complexity": 0.4
+      }
+    },
+    {
+      "timestamp": "2025-08-02T18:18:24.613139",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502796173095703,
+        "claim_complexity": 0.1
+      }
+    },
+    {
+      "timestamp": "2025-08-02T21:37:24.742414",
+      "metrics": {
+        "success": true,
+        "strategy": "parallel_intensive",
+        "execution_time": 7.512078762054443,
+        "claim_complexity": 0.6000000000000001
+      }
+    },
+    {
+      "timestamp": "2025-08-02T21:37:54.172213",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.503116130828857,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T21:38:01.678961",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502917528152466,
+        "claim_complexity": 0.30000000000000004
+      }
+    },
+    {
+      "timestamp": "2025-08-02T21:38:09.184683",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502543687820435,
+        "claim_complexity": 0.1
+      }
+    },
+    {
+      "timestamp": "2025-08-02T21:38:16.721320",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.5197999477386475,
+        "claim_complexity": 0.1
+      }
+    },
+    {
+      "timestamp": "2025-08-02T21:38:24.228411",
+      "metrics": {
+        "success": true,
+        "strategy": "quick_verification",
+        "execution_time": 7.502333879470825,
+        "claim_complexity": 0.1
+      }
     }
   ],
-  "last_updated": "2025-08-01T13:01:54.450072"
+  "timestamp": "2025-08-02T21:38:24.228411"
 }

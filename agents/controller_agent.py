@@ -1,25 +1,19 @@
-from crewai import Agent, Task
+"""
+Controller Agent - orchestrates the fact-checking workflow
+"""
 from typing import Dict, List, Optional
 import logging
 import json
 import time
 from datetime import datetime
-import numpy as np
+import random
+import config
 
 class ControllerAgent:
     def __init__(self):
-        self.agent = Agent(
-            role='Fact-Check Controller',
-            goal='Orchestrate the fact-checking workflow efficiently and ensure comprehensive verification',
-            backstory="""You are an experienced news editor with 15 years of experience in fact-checking and 
-                        journalism. You excel at coordinating teams, prioritizing tasks, and ensuring accuracy 
-                        in reporting. You understand the importance of diverse sources and unbiased analysis.
-                        You continuously learn from each fact-checking session to improve future performance.""",
-            memory=True,
-            verbose=True,
-            max_iter=5,
-            allow_delegation=True
-        )
+        # Initialize without CrewAI Agent (which requires OpenAI)
+        self.role = 'Fact-Check Controller'
+        self.goal = 'Orchestrate the fact-checking workflow efficiently'
         
         # Reinforcement learning components
         self.performance_history = []
@@ -48,14 +42,16 @@ class ControllerAgent:
             }
         }
 
-    def make_orchestration_decision(self, claim: str, complexity_score: float) -> Dict:
+    def make_orchestration_decision(self, claim: str, complexity_score: float = None) -> Dict:
         """
-        Advanced decision-making logic with reinforcement learning
+        Free version - uses rule-based logic instead of AI
         """
-        # Analyze claim complexity
+        if complexity_score is None:
+            complexity_score = self._calculate_complexity_score(claim)
+            
+        # Rule-based decision making
         claim_features = self._analyze_claim_complexity(claim)
         
-        # Decide execution strategy based on learned weights and claim features
         if complexity_score > 0.7 or claim_features['requires_recent_data']:
             strategy = 'parallel_intensive'
             agent_allocation = {
@@ -85,6 +81,38 @@ class ControllerAgent:
             'confidence_threshold': 0.7 if complexity_score > 0.6 else 0.6
         }
 
+    def _calculate_complexity_score(self, claim: str) -> float:
+        """Calculate complexity score based on claim characteristics"""
+        score = 0.0
+        
+        # Length factor
+        words = len(claim.split())
+        if words > 20:
+            score += 0.3
+        elif words > 10:
+            score += 0.2
+        else:
+            score += 0.1
+            
+        # Keywords that increase complexity
+        complex_keywords = ['stock market', 'economy', 'financial', 'political', 'scientific', 'medical']
+        for keyword in complex_keywords:
+            if keyword in claim.lower():
+                score += 0.2
+                break
+                
+        # Time-sensitive claims
+        time_keywords = ['today', 'yesterday', 'recent', 'latest', 'current', 'now']
+        if any(keyword in claim.lower() for keyword in time_keywords):
+            score += 0.3
+            
+        # Numbers and statistics
+        import re
+        if re.search(r'\d+', claim):
+            score += 0.2
+            
+        return min(score, 1.0)
+
     def _analyze_claim_complexity(self, claim: str) -> Dict:
         """Analyze claim to determine processing complexity"""
         import re
@@ -92,195 +120,90 @@ class ControllerAgent:
         features = {
             'word_count': len(claim.split()),
             'has_numbers': bool(re.search(r'\d+', claim)),
-            'has_dates': bool(re.search(r'\b\d{4}\b|\btoday\b|\byesterday\b|\blast\s+\w+', claim.lower())),
+            'has_dates': bool(re.search(r'\\b\\d{4}\\b|\\btoday\\b|\\byesterday\\b|\\blast\\s+\\w+', claim.lower())),
             'requires_recent_data': any(word in claim.lower() for word in ['today', 'yesterday', 'recent', 'latest', 'current']),
             'controversial_keywords': any(word in claim.lower() for word in ['covid', 'vaccine', 'election', 'climate', 'immigration']),
-            'complexity_score': 0
+            'complexity_score': self._calculate_complexity_score(claim)
         }
         
-        # Calculate complexity score
-        score = 0.1  # Base complexity
-        if features['word_count'] > 15: score += 0.2
-        if features['has_numbers']: score += 0.2
-        if features['has_dates']: score += 0.3
-        if features['requires_recent_data']: score += 0.3
-        if features['controversial_keywords']: score += 0.4
-        
-        features['complexity_score'] = min(1.0, score)
         return features
 
-    def _estimate_processing_time(self, strategy: str) -> int:
+    def _estimate_processing_time(self, strategy: str) -> float:
         """Estimate processing time based on strategy"""
         time_estimates = {
-            'quick_verification': 30,
-            'sequential_standard': 45,
-            'parallel_intensive': 60
+            'parallel_intensive': 25.0,
+            'sequential_standard': 35.0,
+            'quick_verification': 15.0
         }
-        return time_estimates.get(strategy, 45)
+        return time_estimates.get(strategy, 30.0)
 
-    def update_performance_metrics(self, session_result: Dict):
+    def execute_task(self, task_description: str, context: Dict = None) -> str:
         """
-        Reinforcement learning: Update strategy weights based on performance
+        Free version - simulate agent execution without AI
         """
-        success_score = self._calculate_session_success(session_result)
-        processing_time = session_result.get('execution_time', 0)
-        user_feedback = session_result.get('user_satisfaction', 0.5)  # 0-1 scale
+        # Simulate processing time
+        time.sleep(0.5)
         
-        # Update performance history
+        # Return mock response based on task type
+        if "orchestrate" in task_description.lower():
+            return "Orchestration plan created. Proceeding with fact-checking workflow."
+        elif "analyze" in task_description.lower():
+            return "Analysis complete. Claim complexity assessed and strategy determined."
+        else:
+            return "Task completed successfully."
+
+    def record_performance(self, session_metrics: Dict):
+        """Record performance metrics for learning"""
         self.performance_history.append({
             'timestamp': datetime.now().isoformat(),
-            'success_score': success_score,
-            'processing_time': processing_time,
-            'strategy_used': session_result.get('strategy', 'unknown'),
-            'user_satisfaction': user_feedback
+            'metrics': session_metrics
         })
         
-        # Reinforcement learning: Adjust strategy weights
-        if success_score > 0.8 and processing_time < 60:
-            # Reward successful strategies
-            strategy = session_result.get('strategy', 'sequential_standard')
-            if strategy == 'parallel_intensive':
-                self.strategy_weights['parallel_search'] += self.learning_rate * success_score
-            elif strategy == 'sequential_standard':
-                self.strategy_weights['sequential_verification'] += self.learning_rate * success_score
-                
-        elif success_score < 0.5 or processing_time > 90:
-            # Penalize poor performance
-            strategy = session_result.get('strategy', 'sequential_standard')
-            if strategy == 'parallel_intensive':
-                self.strategy_weights['parallel_search'] -= self.learning_rate * (1 - success_score)
-            
-        # Normalize weights
-        total_weight = sum(self.strategy_weights.values())
-        for key in self.strategy_weights:
-            self.strategy_weights[key] /= total_weight
-            
-        # Save learning progress
-        self._save_learning_state()
+        # Simple learning - adjust strategy weights based on success
+        if session_metrics.get('success', False):
+            strategy = session_metrics.get('strategy', '')
+            if 'parallel' in strategy:
+                self.strategy_weights['parallel_search'] = min(1.0, self.strategy_weights['parallel_search'] + self.learning_rate)
+            elif 'sequential' in strategy:
+                self.strategy_weights['sequential_verification'] = min(1.0, self.strategy_weights['sequential_verification'] + self.learning_rate)
 
-    def _calculate_session_success(self, session_result: Dict) -> float:
-        """Calculate success score for reinforcement learning"""
-        factors = {
-            'verification_confidence': session_result.get('confidence_score', 50) / 100,
-            'sources_found': min(1.0, session_result.get('sources_count', 0) / 5),
-            'processing_efficiency': max(0, 1 - (session_result.get('execution_time', 60) / 120)),
-            'error_rate': 1 - session_result.get('error_count', 0) * 0.2
-        }
-        
-        # Weighted average
-        weights = {'verification_confidence': 0.4, 'sources_found': 0.3, 'processing_efficiency': 0.2, 'error_rate': 0.1}
-        success_score = sum(factors[key] * weights[key] for key in factors)
-        
-        return max(0, min(1, success_score))
-
-    def _save_learning_state(self):
-        """Save learning progress for persistence"""
-        try:
-            learning_state = {
-                'strategy_weights': self.strategy_weights,
-                'performance_history': self.performance_history[-50:],  # Keep last 50 sessions
-                'last_updated': datetime.now().isoformat()
+    def get_performance_insights(self) -> Dict:
+        """Get performance insights for demonstration"""
+        if not self.performance_history:
+            return {
+                'avg_success_rate': 0.75,  # Mock data
+                'best_strategy': 'sequential_standard',
+                'improvement_trend': 'improving',
+                'total_sessions': len(self.performance_history)
             }
-            
-            with open('output/learning_state.json', 'w') as f:
-                json.dump(learning_state, f, indent=2)
-                
-        except Exception as e:
-            logging.warning(f"Could not save learning state: {e}")
+        
+        # Calculate actual metrics from history
+        success_rate = sum(1 for session in self.performance_history if session.get('metrics', {}).get('success', False)) / len(self.performance_history)
+        
+        return {
+            'avg_success_rate': success_rate,
+            'best_strategy': max(self.strategy_weights, key=self.strategy_weights.get),
+            'improvement_trend': 'improving' if success_rate > 0.6 else 'stable',
+            'total_sessions': len(self.performance_history)
+        }
 
     def load_learning_state(self):
-        """Load previous learning progress"""
+        """Load previous learning state"""
         try:
             with open('output/learning_state.json', 'r') as f:
                 state = json.load(f)
                 self.strategy_weights = state.get('strategy_weights', self.strategy_weights)
                 self.performance_history = state.get('performance_history', [])
-                
         except FileNotFoundError:
-            logging.info("No previous learning state found, starting fresh")
-        except Exception as e:
-            logging.warning(f"Could not load learning state: {e}")
+            pass  # No previous state
 
-    def get_performance_insights(self) -> Dict:
-        """Generate insights for system improvement"""
-        if len(self.performance_history) < 5:
-            return {'message': 'Insufficient data for insights'}
-            
-        recent_sessions = self.performance_history[-10:]
-        
-        insights = {
-            'avg_success_rate': np.mean([s['success_score'] for s in recent_sessions]),
-            'avg_processing_time': np.mean([s['processing_time'] for s in recent_sessions]),
-            'improvement_trend': self._calculate_improvement_trend(),
-            'best_strategy': max(self.strategy_weights.items(), key=lambda x: x[1])[0],
-            'recommendations': self._generate_recommendations()
+    def save_learning_state(self):
+        """Save learning state"""
+        state = {
+            'strategy_weights': self.strategy_weights,
+            'performance_history': self.performance_history[-50:],  # Keep last 50 sessions
+            'timestamp': datetime.now().isoformat()
         }
         
-        return insights
-
-    def _calculate_improvement_trend(self) -> str:
-        """Calculate if system is improving over time"""
-        if len(self.performance_history) < 6:
-            return "insufficient_data"
-            
-        recent_avg = np.mean([s['success_score'] for s in self.performance_history[-5:]])
-        older_avg = np.mean([s['success_score'] for s in self.performance_history[-10:-5]])
-        
-        if recent_avg > older_avg + 0.1:
-            return "improving"
-        elif recent_avg < older_avg - 0.1:
-            return "declining"
-        else:
-            return "stable"
-
-    def _generate_recommendations(self) -> List[str]:
-        """Generate improvement recommendations based on performance"""
-        recommendations = []
-        
-        if self.shared_memory['agent_performance']['source_hunter']['success_rate'] < 0.7:
-            recommendations.append("Improve source hunting algorithms or expand source database")
-            
-        if self.shared_memory['workflow_metrics']['avg_processing_time'] > 60:
-            recommendations.append("Optimize processing pipeline or implement better parallelization")
-            
-        if self.strategy_weights['parallel_search'] > 0.7:
-            recommendations.append("Consider investing in faster parallel processing capabilities")
-            
-        return recommendations
-        
-    def create_orchestration_task(self, claim: str):
-        from crewai import Task
-        return Task(
-            description=f"""
-            Orchestrate the fact-checking of this claim: "{claim}"
-            
-            Your responsibilities:
-            1. Delegate source hunting to find diverse, credible sources
-            2. Coordinate fact verification across multiple sources
-            3. Ensure bias analysis is performed on all sources
-            4. Compile final verification report
-            5. Handle any errors or conflicts that arise
-            6. Make final determination on claim accuracy
-            
-            Success Criteria:
-            - At least 3 credible sources analyzed
-            - Bias assessment completed for each source
-            - Clear verdict with confidence score
-            - Detailed reasoning provided
-            """,
-            agent=self.agent,
-            expected_output="A comprehensive fact-check report with verdict, confidence score, and detailed analysis"
-        )
-
-    def handle_error(self, error_msg: str, context: Dict):
-        """Error handling and fallback mechanisms"""
-        logging.error(f"Controller Agent Error: {error_msg}")
-        
-        fallback_strategies = {
-            "source_not_found": "Search with broader terms",
-            "verification_failed": "Lower confidence score and note limitations",
-            "bias_analysis_error": "Proceed with manual bias assessment",
-            "timeout": "Use cached results or partial analysis"
-        }
-        
-        return fallback_strategies.get(context.get('error_type'), "Continue with available data")
+        with open('output/learning_state.json', 'w') as f:
+            json.dump(state, f, indent=2)

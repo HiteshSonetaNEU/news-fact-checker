@@ -1,0 +1,94 @@
+{
+  "claims_processed": 5,
+  "total_processing_time": 37.56132221221924,
+  "average_time_per_claim": 7.512264442443848,
+  "execution_mode": "adaptive",
+  "results": [
+    {
+      "claim": "The unemployment rate dropped to 3.5% last month",
+      "execution_mode": "sequential",
+      "strategy": "quick_verification",
+      "execution_time": 7.503116130828857,
+      "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: SEQUENTIAL",
+      "performance_insights": {
+        "avg_success_rate": 0.9393939393939394,
+        "best_strategy": "parallel_search",
+        "improvement_trend": "improving",
+        "total_sessions": 33
+      },
+      "timestamp": "2025-08-02T21:37:54.172213"
+    },
+    {
+      "claim": "Electric vehicle sales increased by 40% this year",
+      "execution_mode": "sequential",
+      "strategy": "quick_verification",
+      "execution_time": 7.502917528152466,
+      "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: SEQUENTIAL",
+      "performance_insights": {
+        "avg_success_rate": 0.9411764705882353,
+        "best_strategy": "parallel_search",
+        "improvement_trend": "improving",
+        "total_sessions": 34
+      },
+      "timestamp": "2025-08-02T21:38:01.678961"
+    },
+    {
+      "claim": "A new study shows coffee prevents heart disease",
+      "execution_mode": "sequential",
+      "strategy": "quick_verification",
+      "execution_time": 7.502543687820435,
+      "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: SEQUENTIAL",
+      "performance_insights": {
+        "avg_success_rate": 0.9428571428571428,
+        "best_strategy": "parallel_search",
+        "improvement_trend": "improving",
+        "total_sessions": 35
+      },
+      "timestamp": "2025-08-02T21:38:09.184683"
+    },
+    {
+      "claim": "The president announced tax cuts for middle-class families",
+      "execution_mode": "sequential",
+      "strategy": "quick_verification",
+      "execution_time": 7.5197999477386475,
+      "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: SEQUENTIAL",
+      "performance_insights": {
+        "avg_success_rate": 0.9444444444444444,
+        "best_strategy": "parallel_search",
+        "improvement_trend": "improving",
+        "total_sessions": 36
+      },
+      "timestamp": "2025-08-02T21:38:16.721320"
+    },
+    {
+      "claim": "Scientists discovered a cure for the common cold",
+      "execution_mode": "sequential",
+      "strategy": "quick_verification",
+      "execution_time": 7.502333879470825,
+      "result": "=== FACT-CHECK REPORT ===\\n\\nSOURCES FOUND: 3\\n1. News Article - Credibility: 0.8\\n2. AP Report - Credibility: 0.9\\n3. BBC Article - Credibility: 0.8\\n\\nVERIFICATION RESULT: NEEDS_MORE_DATA\\nConfidence: 60%\\nExplanation: Claim requires additional verification with current sources\\n\\nBIAS ANALYSIS:\\nBias Level: LOW\\nSource Credibility: 0.83\\n\\nWorkflow Type: SEQUENTIAL",
+      "performance_insights": {
+        "avg_success_rate": 0.9459459459459459,
+        "best_strategy": "parallel_search",
+        "improvement_trend": "improving",
+        "total_sessions": 37
+      },
+      "timestamp": "2025-08-02T21:38:24.228411"
+    }
+  ],
+  "performance_summary": {
+    "system_metrics": {
+      "total_claims_processed": 38,
+      "average_success_rate": 0.9473684210526315,
+      "improvement_trend": "improving",
+      "best_strategy": "parallel_search"
+    },
+    "current_strategy_weights": {
+      "parallel_search": 1.0,
+      "sequential_verification": 0.25,
+      "bias_first_approach": 0.15,
+      "source_diversity_weight": 0.35
+    },
+    "last_updated": "2025-08-02T21:38:24.230419"
+  },
+  "timestamp": "2025-08-02T21:38:24.230419"
+}
